@@ -1,0 +1,168 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ selectedPlan ? selectedPlan.name : 'My Plans' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openCreateForm()">
+        <ion-icon name="add-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div *ngIf="showCreateForm">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>New Workout Plan</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-label position="stacked">Plan Name *</ion-label>
+          <ion-input [(ngModel)]="newPlanName" placeholder="e.g. Push Day"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Description</ion-label>
+          <ion-input [(ngModel)]="newPlanDescription" placeholder="Optional description"></ion-input>
+        </ion-item>
+        <div class="button-row ion-margin-top">
+          <ion-button (click)="createPlan()" [disabled]="!newPlanName.trim()">
+            <ion-icon name="checkmark-outline" slot="start"></ion-icon>
+            Create
+          </ion-button>
+          <ion-button fill="outline" color="medium" (click)="cancelCreate()">
+            Cancel
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div *ngIf="!showCreateForm && !selectedPlan">
+    <div class="empty-state" *ngIf="plans.length === 0">
+      <ion-icon name="barbell-outline" size="large"></ion-icon>
+      <p>No workout plans yet.</p>
+      <ion-button (click)="openCreateForm()">
+        <ion-icon name="add-outline" slot="start"></ion-icon>
+        Create First Plan
+      </ion-button>
+    </div>
+
+    <ion-list *ngIf="plans.length > 0">
+      <ion-item-sliding *ngFor="let plan of plans">
+        <ion-item button (click)="selectPlan(plan)">
+          <ion-icon name="fitness-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>
+            <h2>{{ plan.name }}</h2>
+            <p>{{ plan.exercises.length }} exercise(s) · {{ plan.description || 'No description' }}</p>
+          </ion-label>
+          <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+        </ion-item>
+        <ion-item-options side="end">
+          <ion-item-option color="danger" (click)="confirmDeletePlan(plan)">
+            <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    </ion-list>
+  </div>
+
+  <div *ngIf="selectedPlan && !showCreateForm">
+    <div class="button-row ion-margin-bottom">
+      <ion-button fill="outline" (click)="backToList()">
+        <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+        Back
+      </ion-button>
+      <ion-button color="success" (click)="startWorkout(selectedPlan)" [disabled]="selectedPlan.exercises.length === 0">
+        <ion-icon name="play-outline" slot="start"></ion-icon>
+        Start Workout
+      </ion-button>
+    </div>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Exercises</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="empty-state" *ngIf="selectedPlan.exercises.length === 0">
+          <p>No exercises yet. Add one below.</p>
+        </div>
+        <ion-list *ngIf="selectedPlan.exercises.length > 0">
+          <ion-item-sliding *ngFor="let exercise of selectedPlan.exercises">
+            <ion-item>
+              <ion-label>
+                <h2>{{ exercise.name }}</h2>
+                <p>{{ exercise.sets }} sets × {{ exercise.reps }} reps @ {{ exercise.weightKg }}kg</p>
+                <p *ngIf="exercise.notes">📝 {{ exercise.notes }}</p>
+              </ion-label>
+            </ion-item>
+            <ion-item-options side="end">
+              <ion-item-option color="danger" (click)="removeExercise(exercise.id)">
+                <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+              </ion-item-option>
+            </ion-item-options>
+          </ion-item-sliding>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Add Exercise</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="template-chips" *ngIf="exerciseTemplates.length > 0">
+          <p class="chip-label">Quick pick:</p>
+          <ion-chip *ngFor="let template of exerciseTemplates.slice(0, 10)"
+                    (click)="useTemplate(template)"
+                    color="primary" outline="true">
+            {{ template.name }}
+          </ion-chip>
+        </div>
+
+        <ion-item>
+          <ion-label position="stacked">Exercise Name *</ion-label>
+          <ion-input [(ngModel)]="newExerciseName" placeholder="e.g. Bench Press"></ion-input>
+        </ion-item>
+
+        <ion-grid>
+          <ion-row>
+            <ion-col size="4">
+              <ion-item>
+                <ion-label position="stacked">Sets</ion-label>
+                <ion-input type="number" [(ngModel)]="newExerciseSets" min="1" max="20"></ion-input>
+              </ion-item>
+            </ion-col>
+            <ion-col size="4">
+              <ion-item>
+                <ion-label position="stacked">Reps</ion-label>
+                <ion-input type="number" [(ngModel)]="newExerciseReps" min="1" max="100"></ion-input>
+              </ion-item>
+            </ion-col>
+            <ion-col size="4">
+              <ion-item>
+                <ion-label position="stacked">Weight (kg)</ion-label>
+                <ion-input type="number" [(ngModel)]="newExerciseWeight" min="0"></ion-input>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <ion-item>
+          <ion-label position="stacked">Notes (optional)</ion-label>
+          <ion-input [(ngModel)]="newExerciseNotes" placeholder="e.g. Use slow negatives"></ion-input>
+        </ion-item>
+
+        <ion-button expand="block" class="ion-margin-top" (click)="addExercise()"
+                    [disabled]="!newExerciseName.trim()">
+          <ion-icon name="add-outline" slot="start"></ion-icon>
+          Add Exercise
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+</ion-content>

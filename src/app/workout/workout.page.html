@@ -1,0 +1,106 @@
+<ion-header>
+  <ion-toolbar color="success">
+    <ion-title>{{ plan?.name ?? 'Workout' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="confirmLeave()" *ngIf="!isFinished">
+        <ion-icon name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div *ngIf="!plan" class="empty-state">
+    <ion-icon name="alert-circle-outline" size="large"></ion-icon>
+    <p>Plan not found.</p>
+    <ion-button (click)="goHome()">Go Home</ion-button>
+  </div>
+
+  <div *ngIf="isFinished" class="finished-screen">
+    <ion-icon name="trophy-outline" class="trophy-icon"></ion-icon>
+    <h1>Workout Complete!</h1>
+    <p>You crushed it today. Rest up and come back stronger 💪</p>
+    <ion-button expand="block" (click)="goHome()" class="ion-margin-top">
+      <ion-icon name="home-outline" slot="start"></ion-icon>
+      Back to Home
+    </ion-button>
+  </div>
+
+  <div *ngIf="plan && !isFinished">
+
+    <ion-card class="progress-card">
+      <ion-card-content>
+        <p>Overall Progress</p>
+        <ion-progress-bar [value]="getProgressValue()" color="success">
+        </ion-progress-bar>
+        <p class="progress-text">
+          {{ getCompletedCount() }} / {{ sessionExercises.length }} exercises done
+        </p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngFor="let exercise of sessionExercises"
+              [class.completed-card]="getSetsCompleted(exercise.id) >= exercise.sets">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="checkmark-circle" color="success"
+                    *ngIf="getSetsCompleted(exercise.id) >= exercise.sets"></ion-icon>
+          {{ exercise.name }}
+        </ion-card-title>
+        <ion-card-subtitle>
+          {{ exercise.sets }} sets × {{ exercise.reps }} reps @ {{ exercise.weightKg }}kg
+        </ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="set-dots">
+          <div *ngFor="let setNum of getSetArray(exercise.sets); let i = index"
+               class="set-dot"
+               [class.dot-done]="completedSetsMap[exercise.id]?.includes(i + 1)">
+            {{ i + 1 }}
+          </div>
+        </div>
+
+        <ion-grid>
+          <ion-row>
+            <ion-col>
+              <ion-item class="compact-item">
+                <ion-label position="stacked">Weight (kg)</ion-label>
+                <ion-input type="number" [(ngModel)]="exercise.weightKg" min="0"></ion-input>
+              </ion-item>
+            </ion-col>
+            <ion-col>
+              <ion-item class="compact-item">
+                <ion-label position="stacked">Reps</ion-label>
+                <ion-input type="number" [(ngModel)]="exercise.reps" min="1"></ion-input>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <p *ngIf="exercise.notes" class="notes-text">📝 {{ exercise.notes }}</p>
+
+        <ion-button expand="block" color="success"
+                    (click)="completeSet(exercise)"
+                    [disabled]="getSetsCompleted(exercise.id) >= exercise.sets">
+          <span *ngIf="getSetsCompleted(exercise.id) < exercise.sets">
+            ✅ Complete Set {{ currentSetMap[exercise.id] }} of {{ exercise.sets }}
+          </span>
+          <span *ngIf="getSetsCompleted(exercise.id) >= exercise.sets">
+            All Sets Done!
+          </span>
+        </ion-button>
+
+      </ion-card-content>
+    </ion-card>
+
+    <ion-button expand="block" color="primary" class="ion-margin-top finish-btn"
+                (click)="finishWorkout()">
+      <ion-icon name="checkmark-done-outline" slot="start"></ion-icon>
+      Finish Workout
+    </ion-button>
+
+  </div>
+
+</ion-content>

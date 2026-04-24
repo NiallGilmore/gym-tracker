@@ -1,0 +1,88 @@
+.progress-card {
+  margin-bottom: 16px;
+
+  .progress-text {
+    font-size: 0.85rem;
+    color: var(--ion-color-medium);
+    margin-top: 4px;
+  }
+}
+
+.completed-card {
+  opacity: 0.7;
+  border-left: 4px solid var(--ion-color-success);
+}
+
+.set-dots {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  .set-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--ion-color-light);
+    border: 2px solid var(--ion-color-medium);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.85rem;
+    color: var(--ion-color-medium);
+  }
+
+  .dot-done {
+    background: var(--ion-color-success);
+    border-color: var(--ion-color-success);
+    color: white;
+  }
+}
+
+.compact-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+
+.notes-text {
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+  margin: 8px 0;
+}
+
+.finish-btn {
+  margin-bottom: 32px;
+}
+
+.finished-screen {
+  text-align: center;
+  padding: 48px 24px;
+
+  .trophy-icon {
+    font-size: 80px;
+    color: var(--ion-color-warning);
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  p {
+    color: var(--ion-color-medium);
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 16px;
+  }
+}

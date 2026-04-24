@@ -1,0 +1,67 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Workout History</ion-title>
+    <ion-buttons slot="end" *ngIf="logs.length > 0">
+      <ion-button (click)="confirmClearHistory()">
+        <ion-icon name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="empty-state" *ngIf="logs.length === 0">
+    <ion-icon name="time-outline" size="large"></ion-icon>
+    <p>No workouts logged yet.</p>
+    <p>Complete a workout to see it here!</p>
+  </div>
+
+  <ion-list *ngIf="logs.length > 0">
+    <ion-card *ngFor="let log of logs">
+      <ion-card-header (click)="toggleExpand(log.id)" class="clickable-header">
+        <ion-card-title>{{ log.planName }}</ion-card-title>
+        <ion-card-subtitle>
+          {{ log.completedAt | date: 'EEEE, dd MMM yyyy · h:mm a' }}
+        </ion-card-subtitle>
+        <div class="log-stats">
+          <ion-chip color="primary" outline="true">
+            <ion-icon name="barbell-outline"></ion-icon>
+            {{ log.exercises.length }} exercises
+          </ion-chip>
+          <ion-chip color="secondary" outline="true">
+            <ion-icon name="trending-up-outline"></ion-icon>
+            {{ getTotalVolume(log) | number:'1.0-0' }} kg total
+          </ion-chip>
+        </div>
+      </ion-card-header>
+
+      <ion-card-content *ngIf="expandedLogId === log.id">
+        <ion-list lines="none">
+          <ion-item *ngFor="let exercise of log.exercises">
+            <ion-icon name="fitness-outline" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <h2>{{ exercise.name }}</h2>
+              <p>{{ exercise.sets }} sets × {{ exercise.reps }} reps @ {{ exercise.weightKg }}kg</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+
+      <ion-item lines="none" (click)="toggleExpand(log.id)" class="expand-toggle">
+        <ion-icon slot="end"
+          [name]="expandedLogId === log.id ? 'chevron-up-outline' : 'chevron-down-outline'"
+          color="medium">
+        </ion-icon>
+        <ion-label color="medium" class="ion-text-center">
+          {{ expandedLogId === log.id ? 'Hide details' : 'Show details' }}
+        </ion-label>
+      </ion-item>
+
+    </ion-card>
+  </ion-list>
+
+</ion-content>
